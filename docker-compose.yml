@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:15
+    environment:
+      - POSTGRES_DB=bimchecker
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - bimchecker-network
+
+  minio:
+    image: minio/minio
+    command: server /data --console-address ":9001"
+    environment:
+      - MINIO_ROOT_USER=minioadmin
+      - MINIO_ROOT_PASSWORD=minioadmin123
+    volumes:
+      - miniodata:/data
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    networks:
+      - bimchecker-network
+
+volumes:
+  pgdata:
+  miniodata:
+
+networks:
+  bimchecker-network:
+    driver: bridge
